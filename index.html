@@ -1,42 +1,278 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo educativa</title>
-<style>
-body {
-  background: #fafafa;
-  font-family: Arial;
-  text-align: center;
-  padding: 50px 20px;
-}
-.card {
-  background: white;
-  border: 1px solid #ddd;
-  padding: 30px 20px;
-  max-width: 320px;
-  margin: auto;
-  border-radius: 12px;
-}
-h1 { color: #833ab4; }
-button {
-  background: #833ab4;
-  color: white;
-  border: 0;
-  padding: 12px 25px;
-  border-radius: 8px;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#211633">
+  <title>¿Cuánto me conocés?</title>
+  <style>
+    :root {
+      --bg: #171124;
+      --panel: #251a38;
+      --panel-2: #302247;
+      --text: #fffaff;
+      --muted: #d4c7e3;
+      --accent: #d6a8ff;
+      --accent-2: #a978df;
+      --good: #9be2bd;
+      --bad: #ffb4c2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 24px 16px;
+      display: grid; place-items: center;
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, #573b76 0, transparent 30%),
+        radial-gradient(circle at 85% 85%, #3e2b63 0, transparent 28%),
+        var(--bg);
+    }
+    .app {
+      width: min(100%, 620px); padding: clamp(20px, 5vw, 34px);
+      border: 1px solid #ffffff20; border-radius: 28px;
+      background: linear-gradient(145deg, #2b1f40, #21172f);
+      box-shadow: 0 22px 70px #0007;
+    }
+    .tag {
+      display: inline-block; padding: 7px 12px; border-radius: 999px;
+      background: #ffffff12; color: var(--accent); font-size: .76rem;
+      font-weight: 800; letter-spacing: .08em;
+    }
+    h1 { margin: 16px 0 8px; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.04; }
+    h2 { margin: 12px 0; font-size: clamp(1.35rem, 5vw, 1.8rem); }
+    p { color: var(--muted); line-height: 1.6; }
+    .hero { text-align: center; }
+    .emoji { font-size: 4rem; margin: 12px 0; }
+    button {
+      width: 100%; border: 0; border-radius: 15px; padding: 15px 18px;
+      margin-top: 11px; cursor: pointer; font: inherit; font-weight: 750;
+      color: #241631; background: var(--accent);
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    button.secondary { color: var(--text); background: #ffffff14; border: 1px solid #ffffff24; }
+    button.option { text-align: left; color: var(--text); background: var(--panel-2); border: 1px solid #ffffff18; }
+    button.option:hover { border-color: var(--accent); background: #3b2b53; }
+    .topline { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .9rem; }
+    .progress { height: 9px; margin: 12px 0 24px; overflow: hidden; border-radius: 20px; background: #ffffff18; }
+    .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .25s; }
+    .feedback { min-height: 28px; margin-top: 12px; font-weight: 700; }
+    .score { font-size: 3.5rem; font-weight: 900; color: var(--accent); margin: 4px 0; }
+    .hidden { display: none; }
+    .small { font-size: .85rem; }
+    footer { margin-top: 22px; text-align: center; color: #a99ab9; font-size: .78rem; }
+  </style>
 </head>
 <body>
-<div class="card">
-<h1>Demo Social</h1>
-<p>Simulación educativa de inicio de sesión.</p>
-<p>Esta página no es Instagram.</p>
-<button onclick="alert('¡Era una demostración! Nunca compartas tu contraseña en enlaces desconocidos.')">
-Ver sorpresa
-</button>
-</div>
+  <main class="app">
+    <section id="welcome" class="hero">
+      <span class="tag">EXAMEN DE AMISTAD</span>
+      <div class="emoji" aria-hidden="true">💜</div>
+      <h1>¿Cuánto me conocés?</h1>
+      <p> llegó el momento de demostrar cuánto sabés sobre mí. Elegí tus respuestas y descubrí tu nivel de amistad. 👀</p>
+      <button id="startBtn">¡Empezar el desafío!</button>
+      <p class="small">Advertencia: este examen puede revelar que no prestás tanta atención como decís. 😂</p>
+    </section>
+
+    <section id="quiz" class="hidden">
+      <div class="topline"><span id="counter">Pregunta 1 de 10</span><span id="percent">0%</span></div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <h2 id="question">Pregunta</h2>
+      <div id="answers"></div>
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+    </section>
+
+    <section id="result" class="hero hidden">
+      <span class="tag">RESULTADO OFICIAL (MÁS O MENOS)</span>
+      <div class="emoji" id="resultEmoji">🏆</div>
+      <h1 id="resultTitle">¡Terminaste!</h1>
+      <div class="score" id="score">0/10</div>
+      <p id="resultText"></p>
+      <button id="restartBtn">Volver a jugar</button>
+      <button class="secondary" id="shareBtn">Compartir resultado</button>
+    </section>
+    <footer>Hecho con amistad, paciencia y un poquito de maldad. ✨</footer>
+  </main>
+
+  <script>
+    /*
+      PERSONALIZÁ EL JUEGO:
+      - Cambiá las preguntas y las opciones.
+      - "correct" es el índice de la respuesta correcta: 0 = primera, 1 = segunda...
+      - Podés agregar o quitar preguntas.
+    */
+    const questions = [
+      {
+        question: "¿Cuál sería mi plan ideal para una tarde libre?",
+        answers: ["Quedarme tranqui en casa", "Salir a cualquier lado", "Dormir y no dar explicaciones"],
+        correct: 0
+      },
+      {
+        question: "¿Qué hago cuando algo me da mucha risa?",
+        answers: ["Me río sin parar", "Intento disimular", "Me quedo serio/a"],
+        correct: 0
+      },
+      {
+        question: "¿Qué elegiría para comer?",
+        answers: ["Pizza", "Hamburguesa", "Pasta"],
+        correct: 0
+      },
+      {
+        question: "¿Qué tan puntual soy?",
+        answers: ["Siempre llego temprano", "Más o menos", "La hora es orientativa"],
+        correct: 1
+      },
+      {
+        question: "¿Qué tipo de persona soy?",
+        answers: ["Tranquila", "Un poco caótica", "Un misterio sin resolver"],
+        correct: 1
+      },
+      {
+        question: "¿Qué me puede alegrar el día?",
+        answers: ["Una buena charla", "Comida rica", "Un plan inesperado"],
+        correct: 0
+      },
+      {
+        question: "Si digo «ya voy», significa que...",
+        answers: ["Ya estoy llegando", "Todavía ni empecé", "Depende del universo"],
+        correct: 2
+      },
+      {
+        question: "¿Qué prefiero?",
+        answers: ["Una salida con amigos", "Una tarde de series", "Un poco de ambas"],
+        correct: 2
+      },
+      {
+        question: "¿Qué hago cuando tengo sueño?",
+        answers: ["Me pongo de mal humor", "Me duermo", "Digo que no tengo sueño"],
+        correct: 1
+      },
+      {
+        question: "¿Qué tan buena amiga soy?",
+        answers: ["Un 10/10", "Un 11/10", "No hay escala que alcance"],
+        correct: 2
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let locked = false;
+
+    const welcome = document.getElementById("welcome");
+    const quiz = document.getElementById("quiz");
+    const result = document.getElementById("result");
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+
+    function show(section) {
+      [welcome, quiz, result].forEach(el => el.classList.add("hidden"));
+      section.classList.remove("hidden");
+    }
+
+    function startGame() {
+      current = 0;
+      score = 0;
+      locked = false;
+      show(quiz);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      locked = false;
+      const item = questions[current];
+      document.getElementById("counter").textContent = `Pregunta ${current + 1} de ${questions.length}`;
+      const progress = Math.round((current / questions.length) * 100);
+      document.getElementById("percent").textContent = `${progress}%`;
+      document.getElementById("bar").style.width = `${progress}%`;
+      questionEl.textContent = item.question;
+      feedbackEl.textContent = "";
+      answersEl.innerHTML = "";
+
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = answer;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answersEl.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(index) {
+      if (locked) return;
+      locked = true;
+      const item = questions[current];
+      const buttons = [...answersEl.querySelectorAll("button")];
+      buttons.forEach(button => button.disabled = true);
+
+      if (index === item.correct) {
+        score++;
+        feedbackEl.textContent = "¡Bien ahí! Esa era. 😎";
+        feedbackEl.style.color = "var(--good)";
+      } else {
+        feedbackEl.textContent = "Mmm... respuesta incorrecta. Anotá eso. 😂";
+        feedbackEl.style.color = "var(--bad)";
+      }
+
+      const next = document.createElement("button");
+      next.textContent = current === questions.length - 1 ? "Ver mi resultado" : "Siguiente pregunta";
+      next.addEventListener("click", () => {
+        current++;
+        if (current < questions.length) renderQuestion();
+        else showResult();
+      });
+      answersEl.appendChild(next);
+    }
+
+    function showResult() {
+      show(result);
+      document.getElementById("bar").style.width = "100%";
+      document.getElementById("percent").textContent = "100%";
+      document.getElementById("score").textContent = `${score}/${questions.length}`;
+
+      const ratio = score / questions.length;
+      let emoji, title, message;
+      if (ratio === 1) {
+        emoji = "👑"; title = "¡Sos una experta!";
+        message = "No se te escapa una. ¿Tenés acceso a mis pensamientos o qué? JAJAJA.";
+      } else if (ratio >= 0.7) {
+        emoji = "🏆"; title = "¡Muy buen trabajo!";
+        message = "Me conocés bastante bien. Todavía hay algunos secretos por descubrir...";
+      } else if (ratio >= 0.4) {
+        emoji = "🤨"; title = "Tenemos que hablar...";
+        message = "Hay cariño, pero aparentemente faltó prestar un poquito de atención. 😂";
+      } else {
+        emoji = "🫠"; title = "¿Y vos quién sos?";
+        message = "Creo que necesitamos más horas de amistad y menos distracciones.";
+      }
+      document.getElementById("resultEmoji").textContent = emoji;
+      document.getElementById("resultTitle").textContent = title;
+      document.getElementById("resultText").textContent = message;
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      show(welcome);
+      document.getElementById("bar").style.width = "0";
+    });
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const shareText = `¡Saqué ${score}/${questions.length} en el juego «¿Cuánto me conocés?»! 😂`;
+      if (navigator.share) {
+        try { await navigator.share({ title: "¿Cuánto me conocés?", text: shareText }); }
+        catch (error) { /* El usuario puede cancelar el menú de compartir. */ }
+      } else if (navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(shareText);
+          document.getElementById("shareBtn").textContent = "¡Resultado copiado!";
+        } catch (error) {
+          document.getElementById("shareBtn").textContent = shareText;
+        }
+      } else {
+        document.getElementById("shareBtn").textContent = shareText;
+      }
+    });
+  </script>
 </body>
 </html>
